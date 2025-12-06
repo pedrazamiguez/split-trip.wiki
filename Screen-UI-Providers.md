@@ -1,5 +1,3 @@
-# Screen UI Providers
-
 The **ScreenUiProvider** pattern is a mechanism used to decouple the "Chrome" of a screen (TopAppBar, FloatingActionButton) from the screen's content and the main navigation host.
 
 ## The Problem
