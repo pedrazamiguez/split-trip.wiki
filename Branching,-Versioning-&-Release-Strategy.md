@@ -1,4 +1,4 @@
-This project follows a strict **GitFlow** workflow fully automated via GitHub Actions. Branch protection is active for `develop` and `main`, so automation relies on automated Pull Requests.
+This project follows a strict **GitFlow** workflow fully automated via GitHub Actions. We prioritize branch protection, ensuring that no direct pushes are ever made to `develop` or `main`.
 
 ## 🚀 The Golden Rule
 **Never modify `version.properties` manually.** The CI/CD pipelines manage version numbers based on the branch names and PR labels.
@@ -14,12 +14,12 @@ This project follows a strict **GitFlow** workflow fully automated via GitHub Ac
 
 | Issue Label | Branch Created | Base Branch | Target PR Branch |
 | :--- | :--- | :--- | :--- |
-| `feature` | `feature/EXSHAPP-xxxx` | `develop` | (Manual) |
-| `bug` | `bugfix/EXSHAPP-xxxx` | `develop` | (Manual) |
-| `release` | `release/EXSHAPP-xxxx` | `develop` | **`main`** (Auto) |
-| `hotfix` | `hotfix/EXSHAPP-xxxx` | `main` | **`main`** (Auto) |
+| `feature` | `feature/EXSHAPP-xxxx` | `develop` | (Manual to `develop`) |
+| `bug` | `bugfix/EXSHAPP-xxxx` | `develop` | (Manual to `develop`) |
+| `release` | `release/EXSHAPP-xxxx` | `develop` | **`main`** (Automatic) |
+| `hotfix` | `hotfix/EXSHAPP-xxxx` | `main` | **`main`** (Automatic) |
 
-### 2. Standard Development
+### 2. Standard Development (Features/Bugs)
 * Checkout the bot-created branch.
 * Work and push commits.
 * Open a PR to `develop` manually when ready.
@@ -31,13 +31,12 @@ This project follows a strict **GitFlow** workflow fully automated via GitHub Ac
 We treat releases as a specific type of issue.
 
 ### Phase 1: Preparation
-1.  Create a **Release Issue** using the provided template.
-    * You can check "Major Release" if it contains breaking changes.
+1.  Create an Issue titled **"Release v0.12.0"** (or similar) with label **`release`**.
 2.  **Bot Action:**
     * Creates branch `release/EXSHAPP-xxxx` from `develop`.
     * **Automatically opens a PR** from this branch to `main`.
 3.  **Bot Action (in PR):**
-    * The *Prepare Version* workflow runs on the `release/` branch.
+    * The *Prepare Version* workflow runs on the `release/` branch (which is unprotected).
     * It removes `-SNAPSHOT` from `version.properties`.
     * It applies Major version bump if the "Major" label is present.
     * It commits this change to the PR.
@@ -50,16 +49,27 @@ We treat releases as a specific type of issue.
     * Publishes GitHub Release with automated Changelog.
 
 ### Phase 3: Sync Back (Backmerge)
+Once `main` is updated, we must update `develop` with the new version tag and prepare for the next cycle.
+
 1.  **Bot Action:** The *Sync* workflow triggers automatically.
-    * Merges `main` back into `develop`.
-    * **Bumps Version:** Calculates the next development version (e.g., `0.12.0` -> `0.13.0-SNAPSHOT`).
-    * **Opens a PR** to `develop` if there are conflicts, or pushes directly if the merge is clean.
+    * Creates a temporary branch `sync/main-to-develop-xxx`.
+    * Merges `main` into it.
+    * Bumps the version (e.g., `0.12.0` -> `0.13.0-SNAPSHOT`).
+    * **Opens a PR** to `develop`.
+2.  **Manual Action:** You review and merge this "Sync" PR to update `develop`.
 
 ---
 
 ## 🚑 Hotfix Process
-1.  Create a **Hotfix Issue**.
+1.  Create an Issue with label **`hotfix`**.
 2.  **Bot Action:** Creates `hotfix/` branch from `main` and opens PR to `main`.
-3.  Fix the bug and push.
+3.  Fix the bug and push to that branch.
 4.  **Bot Action (in PR):** Automatically increments **Patch** version (e.g., `0.12.0` -> `0.12.1`) and removes snapshot.
-5.  Merge to `main` -> Triggers Release -> Triggers Sync to `develop`.
+5.  Merge to `main` -> Triggers Release -> Triggers Sync PR to `develop`.
+
+---
+
+## 🛡️ Branch Protection
+* **`main`**: Protected. No direct pushes.
+* **`develop`**: Protected. No direct pushes.
+* **`release/*`, `hotfix/*`, `feature/*`**: Unprotected (Bots can write here).
