@@ -1,74 +1,65 @@
-This project implements a highly automated **GitFlow-inspired** workflow. We use GitHub Actions to handle branch creation, version bumping, changelog generation, and APK distribution.
+This project follows a strict **GitFlow** workflow fully automated via GitHub Actions. Branch protection is active for `develop` and `main`, so automation relies on automated Pull Requests.
 
 ## 🚀 The Golden Rule
-**Never modify `version.properties` manually.** The CI/CD pipelines manage the version numbers based on the branch names and PR labels.
+**Never modify `version.properties` manually.** The CI/CD pipelines manage version numbers based on the branch names and PR labels.
 
 ---
 
 ## ♻️ The Development Lifecycle
 
 ### 1. Start with an Issue
-Everything starts by opening a **GitHub Issue**.
-* Describe the Feature, Bug, or Enhancement.
-* **Automation:** A GitHub Action will detect the issue type and **automatically create a branch** for you.
-* **Feedback:** The bot will post a comment on the issue with the git command to checkout your new branch.
+* Open a **GitHub Issue** describing the Feature, Bug, or Release.
+* **Automation:** The bot creates a branch for you.
+* **Auto-PR:** For **Releases** and **Hotfixes**, the bot *automatically* opens the Pull Request to `main`.
 
-### 2. Development
-* Switch to the branch created by the bot (e.g., `feature/EXSHAPP-0123`).
-* Push your commits normally.
+| Issue Label | Branch Created | Base Branch | Target PR Branch |
+| :--- | :--- | :--- | :--- |
+| `feature` | `feature/EXSHAPP-xxxx` | `develop` | (Manual) |
+| `bug` | `bugfix/EXSHAPP-xxxx` | `develop` | (Manual) |
+| `release` | `release/EXSHAPP-xxxx` | `develop` | **`main`** (Auto) |
+| `hotfix` | `hotfix/EXSHAPP-xxxx` | `main` | **`main`** (Auto) |
 
-### 3. Pull Request (PR)
-* When ready, open a PR targeting `develop` (for features) or `main` (for hotfixes).
-* **Naming Convention:** The pipeline validates your branch name. It must follow the pattern: `type/EXSHAPP-xxxx`.
-* **Auto-Labeling:** The bot will label your PR (`feature`, `bug`, etc.) based on the branch prefix.
-
-### 4. Merging & Release
-When a PR is merged, specific workflows trigger based on the target branch.
-
----
-
-## 🌿 Branching Model
-
-| Branch Type | Prefix | Base Branch | Target Branch | Auto-Increment Logic |
-| :--- | :--- | :--- | :--- | :--- |
-| **Feature** | `feature/` | `develop` | `develop` | None (Stays on Snapshot) |
-| **Bugfix** | `bugfix/` | `develop` | `develop` | None (Stays on Snapshot) |
-| **Refactor** | `refactor/` | `develop` | `develop` | None (Stays on Snapshot) |
-| **Hotfix** | `hotfix/` | `main` | `main` | **Patch** (0.11.0 -> 0.11.1) |
-| **Release** | `release/` | `develop` | `main` | **Removes Snapshot** |
+### 2. Standard Development
+* Checkout the bot-created branch.
+* Work and push commits.
+* Open a PR to `develop` manually when ready.
 
 ---
 
-## 📦 How to Release
+## 📦 The Release Process (Step-by-Step)
 
-### Standard Release (Minor Bump)
-1.  Create a PR from `develop` to `main`.
-2.  The label **`release`** is automatically added to the PR.
-3.  **Action:** The "Prepare Version" workflow runs automatically.
-    * Removes `-SNAPSHOT` from `version.properties`.
-    * Commits the change to the PR.
-4.  **Merge:** Once merged into `main`:
-    * **Build:** A signed Release APK is generated.
-    * **Publish:** A GitHub Release is created with the automated Changelog.
-    * **Sync:** `main` is merged back into `develop`.
-    * **Bump:** `develop` version is bumped to the next **Minor** + `SNAPSHOT` (e.g., `0.11.0` -> `0.12.0-SNAPSHOT`).
+We treat releases as a specific type of issue.
 
-### Major Release (Major Bump)
-1.  Follow the Standard Release steps.
-2.  Add the label **`major`** to the PR (along with `release`).
-3.  **Action:** The workflow will bump the Major version instead (e.g., `0.11.0` -> `1.0.0`).
+### Phase 1: Preparation
+1.  Create a **Release Issue** using the provided template.
+    * You can check "Major Release" if it contains breaking changes.
+2.  **Bot Action:**
+    * Creates branch `release/EXSHAPP-xxxx` from `develop`.
+    * **Automatically opens a PR** from this branch to `main`.
+3.  **Bot Action (in PR):**
+    * The *Prepare Version* workflow runs on the `release/` branch.
+    * It removes `-SNAPSHOT` from `version.properties`.
+    * It applies Major version bump if the "Major" label is present.
+    * It commits this change to the PR.
 
-### Hotfix (Patch Bump)
-1.  Create an issue for the bug.
-2.  The bot creates a `hotfix/EXSHAPP-xxxx` branch from `main`.
-3.  Fix the bug and open a PR to `main`.
-4.  **Action:** The workflow detects the `hotfix/` prefix.
-    * Bumps the **Patch** version (e.g., `0.11.0` -> `0.11.1`).
-    * Removes `-SNAPSHOT`.
-5.  **Merge:** Releases the new patch version and syncs the fix back to `develop`.
+### Phase 2: Publishing
+1.  Review the PR (ensure checks pass).
+2.  **Merge** the PR into `main`.
+3.  **Bot Action:** The *Create Release* workflow triggers on `main`:
+    * Builds signed APK.
+    * Publishes GitHub Release with automated Changelog.
+
+### Phase 3: Sync Back (Backmerge)
+1.  **Bot Action:** The *Sync* workflow triggers automatically.
+    * Merges `main` back into `develop`.
+    * **Bumps Version:** Calculates the next development version (e.g., `0.12.0` -> `0.13.0-SNAPSHOT`).
+    * **Opens a PR** to `develop` if there are conflicts, or pushes directly if the merge is clean.
 
 ---
 
-## 📄 Configuration Files
-* **`version.properties`**: Source of truth for the app version. Managed by bots.
-* **`.github/workflows/`**: Contains all the automation logic (`sync`, `release`, `branch-naming`, etc.).
+## 🚑 Hotfix Process
+1.  Create a **Hotfix Issue**.
+2.  **Bot Action:** Creates `hotfix/` branch from `main` and opens PR to `main`.
+3.  Fix the bug and push.
+4.  **Bot Action (in PR):** Automatically increments **Patch** version (e.g., `0.12.0` -> `0.12.1`) and removes snapshot.
+5.  Merge to `main` -> Triggers Release -> Triggers Sync to `develop`.
