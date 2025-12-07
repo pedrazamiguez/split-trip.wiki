@@ -10,7 +10,7 @@ This project implements a highly automated **GitFlow-inspired** workflow. We use
 ### 1. Start with an Issue
 Everything starts by opening a **GitHub Issue**.
 * Describe the Feature, Bug, or Enhancement.
-* **Automation:** A GitHub Action will detect the issue type (via labels or manual trigger) and **automatically create a branch** for you.
+* **Automation:** A GitHub Action will detect the issue type and **automatically create a branch** for you.
 * **Feedback:** The bot will post a comment on the issue with the git command to checkout your new branch.
 
 ### 2. Development
@@ -43,7 +43,7 @@ When a PR is merged, specific workflows trigger based on the target branch.
 
 ### Standard Release (Minor Bump)
 1.  Create a PR from `develop` to `main`.
-2.  Add the label **`release`** to the PR.
+2.  The label **`release`** is automatically added to the PR.
 3.  **Action:** The "Prepare Version" workflow runs automatically.
     * Removes `-SNAPSHOT` from `version.properties`.
     * Commits the change to the PR.
