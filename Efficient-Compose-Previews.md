@@ -4,7 +4,7 @@ To avoid writing repetitive `@Preview` annotations for every component, this pro
 
 Standard `@Preview` annotations only configure the IDE's environment (e.g., "Set UI mode to Night"). They do **not** automatically apply your app's theme colors.
 
-**You must wrap your preview content in `PreviewThemeWrapper**`.
+**You must wrap your preview content in `PreviewThemeWrapper`**.
 
 ```kotlin
 @PreviewThemes
