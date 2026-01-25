@@ -32,6 +32,24 @@ The View (Compose) should be "dumb." It should not calculate dates, format curre
 * **Output:** `ExpenseUiModel` (Ready-to-print data: `formattedAmount = "10.50 €"`).
 * **Benefit:** We can change how the date looks ("10/01/2025" vs "Jan 10") in the Mapper without touching the UI code or the business logic.
 
+
+```mermaid
+graph LR
+    subgraph Data Layer
+    A[Firebase Document] -->|ExpenseDocumentMapper| B[Domain Object]
+    end
+    
+    subgraph Domain Layer
+    B --> UseCases
+    end
+    
+    subgraph Presentation Layer
+    UseCases --> C[Domain Object]
+    C -->|ExpenseUiMapper| D[UiModel]
+    D -->|Render| E[Composable Screen]
+    end
+```
+
 ---
 
 ## Best Practices
