@@ -48,7 +48,7 @@ Therefore, we use a **Service** (or a Validator) for this logic.
 Located in the Domain module. It is a pure Kotlin class with no dependencies on Android or Repositories.
 
 ```kotlin
-class ExpenseValidationService @Inject constructor() {
+class ExpenseValidationService {
 
     fun validateTitle(title: String): ValidationResult {
         return when {
@@ -70,9 +70,8 @@ class ExpenseValidationService @Inject constructor() {
 The ViewModel injects this service. It calls the service on every input change to provide **real-time feedback** (excellent UX) without knowing the actual rules.
 
 ```kotlin
-@HiltViewModel
-class AddExpenseViewModel @Inject constructor(
-    private val addExpenseUseCase: AddExpenseUseCase,      // The Action
+class AddExpenseViewModel(
+    private val addExpenseUseCase: AddExpenseUseCase,       // The Action
     private val validationService: ExpenseValidationService // The Rules
 ) : ViewModel() {
 
@@ -84,7 +83,7 @@ class AddExpenseViewModel @Inject constructor(
                 _uiState.update { 
                     it.copy(
                         title = event.title,
-                        titleError = if (result is Invalid) result.message else null
+                        titleError = if (result is ValidationResult.Invalid) result.message else null
                     )
                 }
             }
@@ -98,7 +97,6 @@ class AddExpenseViewModel @Inject constructor(
         }
     }
 }
-
 ```
 
 ## Benefits of this Approach
