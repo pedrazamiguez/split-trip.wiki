@@ -29,7 +29,7 @@ We map these immediately to **Domain Objects**.
 The View (Compose) should be "dumb." It should not calculate dates, format currencies, or concatenate strings. It should only render what it is given. We map Domain Objects to **UiModels**.
 
 * **Input:** `Expense` (Domain object with raw data: `amountCents = 1050`, `currency = "EUR"`).
-* **Output:** `ExpenseUiModel` (Ready-to-print data: `formattedAmount = "10,50 €"`).
+* **Output:** `ExpenseUiModel` (Ready-to-print data: `formattedAmount = "10.50 €"`).
 * **Benefit:** We can change how the date looks ("10/01/2025" vs "Jan 10") in the Mapper without touching the UI code or the business logic.
 
 ---
@@ -41,11 +41,8 @@ Formatting currencies and dates requires knowledge of the user's region (`Locale
 
 **Solution:**
 We use a `LocaleProvider` interface.
-1.  **Define Interface:** In `:core:common` or Domain, define `interface LocaleProvider { fun getCurrentLocale(): Locale }`.
-2.  **Implement:** In the `app` module, implement it using the Android Context.
-3.  **Inject:** Inject the interface into your Mappers.
 
-This allows us to write Unit Tests for mappers by passing a fake provider (e.g., always forcing `Locale.US`), ensuring tests pass on any machine regardless of system language.
+This allows us to write Unit Tests for mappers by passing a fake provider (e.g., always forcing `Locale.ES`), ensuring tests pass on any machine regardless of system language.
 
 ### 2. Shared Formatting Logic (:core:design-system)
 Since formatting (Dates, Currencies, Percentages) is needed across multiple features (Expenses, Balances, Profile), we should **not duplicate** this logic in every feature mapper.
