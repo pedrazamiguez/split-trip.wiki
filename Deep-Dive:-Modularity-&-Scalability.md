@@ -14,7 +14,7 @@ NavHost(...) {
 
 ```
 
-In **ExpenseShareApp**, we use a **Discovery Pattern** powered by Koin.
+In **SplitTrip**, we use a **Discovery Pattern** powered by Koin.
 
 ### How it works
 
