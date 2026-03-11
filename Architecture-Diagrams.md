@@ -2,24 +2,6 @@ Visual guide to the ExpenseShareApp architecture using Mermaid diagrams. Each se
 
 ---
 
-## Table of Contents
-
-1. [Module Dependency Graph](#1-module-dependency-graph)
-2. [Clean Architecture Layers](#2-clean-architecture-layers)
-3. [Feature Module Anatomy](#3-feature-module-anatomy)
-4. [DI Wiring (Koin)](#4-di-wiring-koin)
-5. [MVI State Management](#5-mvi-state-management)
-6. [Feature vs Screen Pattern](#6-feature-vs-screen-pattern)
-7. [Navigation Architecture](#7-navigation-architecture)
-8. [Offline-First Data Flow — Reads](#8-offline-first-data-flow--reads)
-9. [Offline-First Data Flow — Writes](#9-offline-first-data-flow--writes)
-10. [Real-Time Multi-Device Sync](#10-real-time-multi-device-sync)
-11. [Data Mapping Pipeline](#11-data-mapping-pipeline)
-12. [Compose Preview System](#12-compose-preview-system)
-13. [Coroutine & Flow Architecture](#13-coroutine--flow-architecture)
-
----
-
 ## 1. Module Dependency Graph
 
 How Gradle modules depend on each other. The `:app` module is the only one that sees everything — it wires DI. Features are fully isolated from each other and from the data layer.
