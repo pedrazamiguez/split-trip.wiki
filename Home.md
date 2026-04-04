@@ -35,6 +35,15 @@ The project follows **Clean Architecture** with **MVVM** and a **multi-module** 
 * **Backend**: Firebase (Auth, Firestore, Messaging) + Room (Local Cache)
 * **Network**: Retrofit
 
+## 💡 Domain Concepts
+
+* **[Subunits & Group Composition](https://github.com/pedrazamiguez/expense-share-app/wiki/Subunits-&-Group-Composition)**: How travel groups are composed of couples, families, and solo travelers — and how this affects contributions, withdrawals, expense splitting, and balance calculation.
+* **[Add-Ons Architecture](https://github.com/pedrazamiguez/expense-share-app/wiki/Add%E2%80%90Ons-Architecture)**: How fees, tips, surcharges, and discounts are modeled, calculated, and stored — including the ON_TOP vs. INCLUDED modes, multi-currency support, and balance integration.
+
+## 📚 Service & Component Catalog
+
+* **[Core Services & Components Catalog](https://github.com/pedrazamiguez/expense-share-app/wiki/Core-Services-&-Components-Catalog)**: Comprehensive reference of all reusable UI components, formatters, domain services, and preview utilities. **Check here before creating new code** to avoid duplication.
+
 ## 🚀 Getting Started
 
 Check the sidebar to navigate through specific architectural concepts like our **ScreenUiProvider** system, Navigation strategies, and UI patterns.
