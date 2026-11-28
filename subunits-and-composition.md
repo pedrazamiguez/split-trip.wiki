@@ -1,3 +1,5 @@
+# Subunits & Group Composition
+
 Travel groups are rarely just a flat list of individuals. In reality, groups are composed of **subunits** — couples, families, parents with children, or solo travelers. This document explains the subunit concept, its architecture, and how it affects every financial operation in the app: contributions, cash withdrawals, expense splitting, and balance calculation.
 
 ## The Problem: Flat Groups Don't Reflect Reality
@@ -284,6 +286,22 @@ Unlike expenses (which need complex per-person splitting — see below), cash wi
 
 The rationale: a withdrawal is about **who the cash is for**, not about itemized cost attribution. When the cash is actually spent (on water park tickets, souvenirs, etc.), the **expense** determines the per-person breakdown. The withdrawal just says "I took out 200 EUR for the group."
 
+### Scope-Aware FIFO Pool Selection
+
+When a cash expense is saved, the FIFO algorithm queries the **correct withdrawal pool** based on the expense's `payerType`. The pool priority chain:
+
+| Expense `payerType` | FIFO Pool Priority |
+|---|---|
+| `GROUP` | GROUP-scoped withdrawals only |
+| `USER` | USER-scoped withdrawals for the payer → GROUP fallback if insufficient |
+| `SUBUNIT` | SUBUNIT-scoped withdrawals for the linked subunit → GROUP fallback if insufficient |
+
+This prevents a personal ATM withdrawal (USER scope) from being accidentally consumed by a group expense, and vice versa. If both a scoped pool AND the GROUP pool have funds, the user can manually choose which pool to draw from (see the pool selector UI in `ExchangeRateStep`).
+
+If no pool has sufficient funds, `InsufficientCashException` is thrown and the expense is NOT saved.
+
+> **Full FIFO documentation:** See [Cash Tranche FIFO & Withdrawal Pools](cash-tranches-and-fifo) for the complete lifecycle including tranche preview, pool selection UI, conflict detection, and the balance engine formula change.
+
 ### UI Behavior
 
 When the user belongs to a subunit and the group has subunits:
@@ -316,11 +334,11 @@ This is the most architecturally significant change. When subunits exist, expens
 graph TB
     Total["Total Expense: 200 EUR"]
     
-    subgraph Level1["Level 1 — Entity-Level Split (EQUAL)"]
-        E1["Juan (solo): 50 EUR"]
-        E2["Gay Couple: 50 EUR"]
-        E3["Father & Daughter: 50 EUR"]
-        E4["Ana's Family: 50 EUR"]
+    subgraph Level1["Level 1 — Entity-Level Split (EQUAL, Headcount-Weighted)"]
+        E1["Juan (solo, 1x): 25 EUR"]
+        E2["Gay Couple (2x): 50 EUR"]
+        E3["Father & Daughter (2x): 50 EUR"]
+        E4["Ana's Family (3x): 75 EUR"]
     end
 
     subgraph Level2a["Level 2 — Intra-Subunit (EQUAL)"]
@@ -334,8 +352,8 @@ graph TB
     end
 
     subgraph Level2c["Level 2 — Intra-Subunit (EXACT)"]
-        M5["Ana: 25 EUR"]
-        M6["Luis: 25 EUR"]
+        M5["Ana: 37.50 EUR"]
+        M6["Luis: 37.50 EUR"]
         M7["Luisito: 0 EUR 🆓"]
     end
 
@@ -362,23 +380,32 @@ graph TB
 
 **Question:** How is the total expense divided among "entities" (solo travelers + subunits as single units)?
 
-The system treats each subunit as **one participant**. Solo travelers are individual participants. The total is divided among these entities using the standard split strategies:
+When "Split by subunit" is enabled, Level 1 equal splitting weights entities by **participant headcount** so that solo travelers do not subsidize subunit members:
+- **Solo travelers** count as 1 share.
+- **Subunits** count as $N$ shares (where $N$ is the number of subunit members).
 
-- **EQUAL:** 200 EUR ÷ 4 entities = 50 EUR each
-- **EXACT:** Juan 30 EUR, Couple 60 EUR, Father+Daughter 50 EUR, Family 60 EUR
-- **PERCENT:** Juan 15%, Couple 30%, Father+Daughter 25%, Family 30%
+The total is divided among active entities using these headcount weights:
+
+- **EQUAL:** 200 EUR among 8 total members (Juan: 1, Couple: 2, Father+Daughter: 2, Family: 3) → Juan: 25 EUR, Couple: 50 EUR, Father+Daughter: 50 EUR, Family: 75 EUR.
+- **EXACT:** Headcount-weighted amounts pre-fill the exact inputs (Juan: 25 EUR, Couple: 50 EUR, Father+Daughter: 50 EUR, Family: 75 EUR), which users can freely customize.
+- **PERCENT:** Headcount-weighted percentages pre-fill the percentage inputs (Juan: 12.5%, Couple: 25%, Father+Daughter: 25%, Family: 37.5%), summing to 100%.
 
 ### Level 2: Intra-Subunit Split
 
 **Question:** How is each subunit's share divided among its members?
 
-This is configured **independently per subunit, per expense**. The `Subunit.memberShares` is the default, but the user can override it:
+This is configured **independently per subunit, per expense**:
 
-| Subunit | Default (`memberShares`) | Override for this expense | Reason |
-|---|---|---|---|
-| Gay Couple | 50/50 | EQUAL (use default) | Both adults, same price |
-| Father & Daughter | 60/40 | EXACT: Miguel 35, María 15 | María gets under-18 discount |
-| Ana's Family | 40/40/20 | EXACT: Ana 25, Luis 25, Luisito 0 | Luisito is under 12, free entry |
+- **Subunits with custom/uneven configured `memberShares`** (e.g. 60/40 or 30/30/25/15) default to **`PERCENT`** strategy when initialized in the expense wizard, pre-filled with the subunit's configured percentage weights. Switching them to **`EXACT`** pre-fills amounts calculated from their configured `memberShares`.
+- **Subunits with even configured `memberShares`** (e.g. 50/50) or empty shares default to **`EQUAL`** strategy.
+- **Selecting `EQUAL`** within any subunit strictly executes a true mathematical 1/N equal split across all active members, guaranteeing that "Equal" always results in identical amounts for all members.
+- **Switching to `PERCENT` or `EXACT`** restores or derives values from the subunit's configured `memberShares` (falling back to equal distribution only if shares are unconfigured).
+
+| Subunit | Default (`memberShares`) | Initial Strategy | Override for this expense | Reason |
+|---|---|---|---|---|
+| Gay Couple | 50/50 | EQUAL | EQUAL (use default) | Both adults, same price |
+| Father & Daughter | 60/40 | PERCENT (60/40) | EXACT: Miguel 35, María 15 | María gets under-18 discount |
+| Ana's Family | 40/40/20 | PERCENT (40/40/20) | EXACT: Ana 25, Luis 25, Luisito 0 | Luisito is under 12, free entry |
 
 ### Practical Example: Water Park Tickets
 
@@ -426,7 +453,8 @@ This domain service orchestrates the two-level split:
 
 ```kotlin
 class SubunitAwareSplitService(
-    private val splitCalculatorFactory: ExpenseSplitCalculatorFactory
+    private val splitCalculatorFactory: ExpenseSplitCalculatorFactory,
+    private val remainderDistributionService: RemainderDistributionService
 ) {
     fun calculateShares(
         totalAmountCents: Long,
@@ -441,7 +469,9 @@ class SubunitAwareSplitService(
 
 **Algorithm:**
 1. Build entity list: solo user IDs + subunit IDs.
-2. Use `ExpenseSplitCalculator` (via factory) to compute entity-level shares.
+2. For Level 1 split:
+   - If `entitySplitType` is `EQUAL`, weight entities by headcount using `RemainderDistributionService.distributeByWeights`.
+   - For other split types, use `ExpenseSplitCalculator` (via factory).
 3. For each subunit's share:
    - Check `subunitSplitOverrides[subunitId]` for per-expense override.
    - If override exists → use the override's `splitType` and per-member amounts.
@@ -511,6 +541,8 @@ The ultimate purpose of subunits is to answer **"who owes whom"** correctly. The
 ```
 netBalance[user] = effectiveContributions - effectiveWithdrawals - expenseSplitDebts
 ```
+
+> **`cashInHand` calculation:** The `cashInHand` field (how much unspent cash a user holds) is computed from `sum(withdrawal.remainingAmount)` attributed by scope — NOT from `rawWithdrawn − cashSpent` (the old formula). `remainingAmount` is updated in real time by the FIFO algorithm on each expense save/delete, making it the authoritative source of truth for available cash. See [Cash Tranche FIFO & Withdrawal Pools](cash-tranches-and-fifo) §7 for the full formula.
 
 ### Attribution Rules
 

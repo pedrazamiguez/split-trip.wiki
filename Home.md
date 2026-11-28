@@ -1,49 +1,98 @@
-# Welcome to the SplitTrip Wiki
+# SplitTrip Documentation Hub
 
-**SplitTrip** is a modular Android application designed for travelers to manage shared expenses efficiently. It focuses on Clean Architecture, modularity, and modern Android development practices.
+Welcome to the central technical documentation and architectural knowledge base for **SplitTrip**, a multi-module offline-first Android application built with Kotlin, Jetpack Compose, Material 3, Room, Firestore, and Koin.
 
-## 🎯 Project Goal
+---
 
-To provide a seamless experience for creating expense groups, tracking spending in multiple currencies, and calculating debts/balances between users, with offline support and cloud synchronization.
+## 📚 Documentation Hierarchy
 
-## 🏗️ Architecture Overview
+```
+docs/
+├── domain/                 → Living business invariants, ubiquitous language & models
+├── architecture/
+│   ├── adrs/               → Formal MADR Architectural Decision Records
+│   └── patterns/           → Structural patterns, Clean Arch, Offline-First & MVI
+├── design-system/          → Horizon Narrative tokens, glassmorphism & Compose guides
+├── engineering/            → Code quality, static analysis, validation & releases
+├── release/                → Google Play Store compliance, metadata & assets
+└── ai/                     → Multi-agent architecture, MCP integrations & SDD taxonomy
+```
 
-The project follows **Clean Architecture** with **MVVM** and a **multi-module** structure:
+---
 
-* **`:app`**: Entry point and dependency injection setup.
-* **`:core`**: Shared components including:
-* **`:core:design-system`**: UI components, themes, and the `ScreenUiProvider` system.
-* **`:core:common`**: Shared utilities and constants.
+## 🏛️ 1. Architecture & Decision Records
 
+### Architectural Decision Records (MADRs)
+* [ADR-0001: True Offline-First Architecture & Reusable Sync Delegates](0001-offline-first-sync)
+* [ADR-0002: Strict BigDecimal Math for Financial Calculations](0002-bigdecimal-math)
+* [ADR-0003: Multi-Module Clean Architecture & Visibility Rules](0003-clean-architecture)
+* [ADR-0004: MVI Pattern, Stateless Screens, and Handler Decomposition](0004-mvi-state-management)
+* [ADR-0005: Mandatory Debounced Modifiers for UI Navigation & Actions](0005-debounced-ui-interactions)
+* [ADR-0006: Koin Dependency Injection Standards & Variable Naming](0006-koin-di-conventions)
+* [ADR-0007: Specialized Multi-Agent and Skill-Driven Development Ecosystem](0007-multi-agent-sdd-ecosystem)
+* [ADR-0010: Firestore Region Evaluation (eur3 vs. Single-Region EU)](0010-firestore-region-eur3-vs-single-region)
 
-* **`:domain`**: Pure Kotlin business logic (Models, UseCases, Repository Interfaces).
-* **`:data`**: Data layer implementation split into specific data sources:
-* **`:data:firebase`**: Cloud synchronization and authentication.
-* **`:data:local`**: Local persistence using Room.
-* **`:data:remote`**: Network operations (e.g., currency exchange rates).
+### Architectural Patterns
+* [Offline-First Architecture & Sync Delegates](offline-first)
+* [Modularity, Dependency Graph & Visibility Rules](modularity-and-visibility)
+* [MVI & Stateless Screens Architecture](mvi-and-stateless-screens)
+* [Data Mapping Strategy (Entity, Document, DTO & UiMapper)](data-mapping-strategy)
+* [Navigation, Routing & Controller Hierarchy](navigation-and-routing)
+* [Core Services, Calculators & Component Catalog](core-services-catalog)
+* [Architecture Diagrams & Data Flows](architecture-diagrams)
 
+---
 
-* **`:features`**: Feature-specific modules containing UI and presentation logic (e.g., `:features:expenses`, `:features:settings`, `:features:balances`, `:features:groups`).
+## 💼 2. Domain & Business Invariants
 
-## 🛠️ Key Technologies
+* [Ubiquitous Language & Domain Glossary](ubiquitous-language)
+* [Multi-Currency Snapshot Model & Exchange Rates](multi-currency-and-snapshots)
+* [Group Pocket Balance Model & Zero-Sum Invariants](group-pockets-and-balances)
+* [Cash Tranches, FIFO Pools & Withdrawal Tracking](cash-tranches-and-fifo)
+* [Add-Ons, Proportional Splits & Remainder Distribution](add-ons-and-splits)
+* [Subunits & Group Composition Trees](subunits-and-composition)
+* [Settlement Proposals, Acknowledgments & Consensus State Machine](settlements-and-consensus)
+* [User Reconciliation & Member Linking](user-reconciliation)
 
-* **Language**: Kotlin
-* **UI**: Jetpack Compose (Material 3)
-* **DI**: Koin
-* **Async**: Coroutines & Flow
-* **Navigation**: Jetpack Navigation Compose
-* **Backend**: Firebase (Auth, Firestore, Messaging) + Room (Local Cache)
-* **Network**: Retrofit
+---
 
-## 💡 Domain Concepts
+## 🎨 3. Design System & UI
 
-* **[Subunits & Group Composition](https://github.com/pedrazamiguez/expense-share-app/wiki/Subunits-&-Group-Composition)**: How travel groups are composed of couples, families, and solo travelers — and how this affects contributions, withdrawals, expense splitting, and balance calculation.
-* **[Add-Ons Architecture](https://github.com/pedrazamiguez/expense-share-app/wiki/Add%E2%80%90Ons-Architecture)**: How fees, tips, surcharges, and discounts are modeled, calculated, and stored — including the ON_TOP vs. INCLUDED modes, multi-currency support, and balance integration.
+* [Horizon Narrative Design Language](horizon-narrative-design)
+* [Tone of Voice & Verbal Identity Guide](tone-of-voice)
+* [UX Patterns & Interaction Guidelines](ux-guidelines)
+* [Compose Drop Shadows, Elevation & Clipping Guide](compose-shadows-and-clipping)
+* [Tabler Icons Maintenance & Vector Script](tabler-icons)
+* [Efficient Jetpack Compose Previews](compose-previews)
 
-## 📚 Service & Component Catalog
+---
 
-* **[Core Services & Components Catalog](https://github.com/pedrazamiguez/expense-share-app/wiki/Core-Services-&-Components-Catalog)**: Comprehensive reference of all reusable UI components, formatters, domain services, and preview utilities. **Check here before creating new code** to avoid duplication.
+## 🛠️ 4. Engineering Standards & Quality
 
-## 🚀 Getting Started
+* [Code Quality, Static Analysis, Konsist & SonarQube Exclusions](quality-and-static-analysis)
+* [Domain Input Validation Rules](input-validation)
+* [Structured Logging Guidelines](logging-guidelines)
+* [Branching, Versioning & Release Strategy](branching-and-releases)
+* [Gradle Version Catalog Maintenance](version-catalog)
+* [Firebase Remote Config Management & Deployment](remote-config-management)
+* [Local AI Model Pack Hosting & Update Runbook (Cloudflare R2)](local-ai-model-pack-hosting)
+* [Local AI Model Pack Catalog & Device Capability Matrix](local-ai-model-pack-catalog)
+* [Monetization Funnel & Unit-Economics Forecast Model](monetization-and-unit-economics)
 
-Check the sidebar to navigate through specific architectural concepts like our **ScreenUiProvider** system, Navigation strategies, and UI patterns.
+---
+
+## 🤖 5. AI Tooling & Multi-Agent Ecosystem
+
+* [AI Development Ecosystem & MCP Overview](ai-ecosystem)
+* [Specialized Agent Personas & Phased SDD Pipeline](agent-roles-and-taxonomy)
+* [Code Intelligence Tools (Codebase Memory & Graphify)](code-intelligence-tools)
+* [Headroom Proxy Context Compression Evaluation](headroom-evaluation)
+
+---
+
+## 🚀 6. Release & Store Distribution
+
+* [Google Play Store Listing Metadata, Data Safety & Asset Specs](store-listing-metadata)
+* [Production Service Integrations & Configuration Guide](production-service-integrations)
+* [Public Web Landing Page (Source)](https://github.com/pedrazamiguez/split-trip/blob/main/web/index.html)
+* [Public Web Privacy Policy Page (Source)](https://github.com/pedrazamiguez/split-trip/blob/main/web/privacy-policy.html)

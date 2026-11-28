@@ -1,4 +1,26 @@
-Visual guide to the ExpenseShareApp architecture using Mermaid diagrams. Each section covers a key aspect of the system — from high-level module structure down to individual data flows and patterns.
+# Architecture Diagrams
+
+Visual guide to the SplitTrip architecture using Mermaid diagrams. Each section covers a key aspect of the system — from high-level module structure down to individual data flows and patterns.
+
+---
+
+## Table of Contents
+
+1. [Module Dependency Graph](#1-module-dependency-graph)
+2. [Clean Architecture Layers](#2-clean-architecture-layers)
+3. [Feature Module Anatomy](#3-feature-module-anatomy)
+4. [DI Wiring (Koin)](#4-di-wiring-koin)
+5. [MVI State Management](#5-mvi-state-management)
+6. [Feature vs Screen Pattern](#6-feature-vs-screen-pattern)
+7. [Navigation Architecture](#7-navigation-architecture)
+8. [Offline-First Data Flow — Reads](#8-offline-first-data-flow--reads)
+9. [Offline-First Data Flow — Writes](#9-offline-first-data-flow--writes)
+10. [Real-Time Multi-Device Sync](#10-real-time-multi-device-sync)
+11. [Data Mapping Pipeline](#11-data-mapping-pipeline)
+12. [Compose Preview System](#12-compose-preview-system)
+13. [Coroutine & Flow Architecture](#13-coroutine--flow-architecture)
+
+---
 
 ## 1. Module Dependency Graph
 
@@ -36,7 +58,6 @@ graph TD
         FA[":features:authentication"]
         FO[":features:onboarding"]
         FM[":features:main-entry"]
-        FL[":features:activity-logging"]
     end
 
     APP --> Core
@@ -387,7 +408,7 @@ graph LR
     FEATURE -- "uiState + onEvent lambda" --> SCREEN
     ACTIONFLOW -- "collectLatest in<br/>LaunchedEffect" --> FEATURE
 
-    FEATURE -- "snackbar / navigate" --> SIDE["Side Effects<br/><i>Snackbar, Navigation</i>"]
+    FEATURE -- "pill / navigate" --> SIDE["Side Effects<br/><i>Top Pill, Navigation</i>"]
 
     style UI fill:#eff6ff
     style VM fill:#f0fdf4
@@ -407,7 +428,7 @@ graph TB
     end
 
     subgraph UiAction["UiAction (Ephemeral)"]
-        A1["✅ Show Snackbar / Toast"]
+        A1["✅ Show Pill Notification"]
         A2["✅ Navigate to another screen"]
         A3["✅ Vibration / Sound feedback"]
     end
@@ -443,7 +464,7 @@ sequenceDiagram
     Feat->>VM: Collect uiState (StateFlow)
     Feat->>VM: Collect actions (SharedFlow)
 
-    Note over Feat: Consumes CompositionLocals:<br/>LocalTabNavController<br/>LocalSnackbarController
+    Note over Feat: Consumes CompositionLocals:<br/>LocalTabNavController<br/>LocalTopPillController
 
     Feat->>Scr: GroupsScreen(uiState, onEvent)
     activate Scr
@@ -454,7 +475,7 @@ sequenceDiagram
     Feat->>VM: onEvent(event)
 
     VM-->>Feat: actions.emit(ShowSuccess(UiText.StringResource(...)))
-    Feat->>Feat: snackbarController.showSnackbar(message.asString(context))
+    Feat->>Feat: pillController.showPill(message.asString(context))
 
     deactivate Scr
     deactivate Feat
@@ -500,7 +521,7 @@ graph TB
 
             subgraph MainScreen["MainScreen (Routes.MAIN)"]
                 TAB_NAV["LocalTabNavController<br/><i>Provided here</i>"]
-                SNACKBAR["LocalSnackbarController<br/><i>Provided here</i>"]
+                SNACKBAR["LocalTopPillController<br/><i>Provided here</i>"]
                 TOPBAR["TopAppBar<br/><i>from ScreenUiProvider</i>"]
                 FAB_AREA["FAB<br/><i>from ScreenUiProvider</i>"]
                 BOTTOM["BottomNavigationBar<br/><i>from NavigationProviders</i>"]
@@ -992,7 +1013,7 @@ sequenceDiagram
 | TabGraphContributor | `core/design-system/.../navigation/TabGraphContributor.kt` |
 | ScreenUiProvider | `core/design-system/.../presentation/screen/ScreenUiProvider.kt` |
 | CompositionLocals | `core/design-system/.../navigation/LocalRootNavController.kt`, `LocalTabNavController.kt` |
-| SnackbarController | `core/design-system/.../presentation/snackbar/SnackbarController.kt` |
+| TopPillController | `core/design-system/.../presentation/notification/TopPillNotification.kt` |
 | UiText | `core/common/.../presentation/UiText.kt` |
 | AppConstants | `core/common/.../constant/AppConstants.kt` |
 | UiConstants | `core/design-system/.../constant/UiConstants.kt` |
